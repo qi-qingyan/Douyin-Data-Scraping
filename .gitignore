@@ -3,3 +3,5 @@
 .venv/
 out*.html
 data/*.local.csv
+
+_preview-*.png

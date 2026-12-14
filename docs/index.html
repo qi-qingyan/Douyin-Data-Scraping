@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>抖音公开数据解析与分析 · 作品演示</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1a1f2b; --muted:#6b7488; --line:#e6e9f2;
+    --brand:#fe2c55; --brand2:#2f6fb0; --ok:#12b76a; --warn:#f79009;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:linear-gradient(120deg,#101828,#1d2740 60%,#3a1f2c);color:#fff;padding:36px 0 30px}
+  h1{margin:0 0 8px;font-size:25px;letter-spacing:.3px}
+  .sub{color:#b8c0d4;margin:0 0 14px;font-size:14px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:#dfe5f2}
+  .badge.hot{border-color:rgba(254,44,85,.5);background:rgba(254,44,85,.16);color:#ffb3c1}
+  .links{display:flex;gap:10px;flex-wrap:wrap}
+  .links a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13.5px;
+    padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18)}
+  .links a:hover{background:rgba(255,255,255,.18)}
+  .links a.primary{background:var(--brand);border-color:var(--brand)}
+  main{padding:24px 0 60px}
+  .kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .kpi .v{font-size:24px;font-weight:700;color:var(--brand2);font-variant-numeric:tabular-nums}
+  .kpi .v small{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
+  .kpi .k{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+    box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--brand)}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .grid2{display:grid;gap:16px}
+  @media(min-width:860px){ .grid2{grid-template-columns:1.35fr 1fr} }
+  svg{display:block;width:100%;height:auto}
+  .axis text{font-size:11px;fill:#8b93a7}
+  .grid line{stroke:#eef1f7;stroke-width:1}
+  .line{fill:none;stroke:var(--brand);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .area{fill:url(#grad);opacity:.35}
+  .dot{fill:#fff;stroke:var(--brand);stroke-width:2}
+  .bar{fill:var(--brand2);opacity:.85}
+  .bar:hover{opacity:1}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;background:#fafbfe}
+  .up{color:var(--ok)} .down{color:#e0453a}
+  .drop{border:2px dashed #c9d2e3;border-radius:12px;padding:22px;text-align:center;color:var(--muted);
+    background:#fbfcff;transition:.15s;cursor:pointer}
+  .drop.hover{border-color:var(--brand2);background:#f0f6ff;color:var(--brand2)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  button{font:inherit;font-size:13.5px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;cursor:pointer}
+  button:hover{border-color:#c9d2e3}
+  button.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+  textarea{width:100%;min-height:110px;font:12.5px/1.6 Consolas,monospace;padding:10px;border:1px solid var(--line);
+    border-radius:10px;resize:vertical;background:#fbfcff}
+  pre{background:#0f1115;color:#e6e8ee;border-radius:12px;padding:14px 16px;overflow:auto;
+    font:12.5px/1.7 Consolas,"Courier New",monospace;margin:10px 0 0}
+  .note{background:#fff8eb;border:1px solid #ffe1b0;color:#7a4b00;border-radius:10px;padding:10px 14px;font-size:13.5px}
+  .warnbox{background:#fff1f3;border:1px solid #ffd0d8;color:#8a1229;border-radius:10px;padding:10px 14px;font-size:13.5px}
+  ul{margin:6px 0 0;padding-left:20px} li{margin:3px 0}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 40px}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;background:#eef2fa;color:#3a4358;margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>抖音公开数据解析与分析小工具</h1>
+    <p class="sub">解析单条分享链接的公开元数据 → 结构化落库 → 趋势分析 → 可视化报告（纯前端演示，可直接拖入你的 CSV 试用）</p>
+    <div class="badges">
+      <span class="badge">Python 3 · 纯标准库</span>
+      <span class="badge">零第三方依赖</span>
+      <span class="badge hot">只读 · 低频 · 仅公开信息</span>
+      <span class="badge">单条请求，不批量抓取</span>
+    </div>
+    <div class="links">
+      <a class="primary" href="https://github.com/qi-qingyan/Douyin-Data-Scraping" target="_blank" rel="noopener">查看源码（GitHub）</a>
+      <a href="#try">在线试用</a>
+      <a href="#how">实现说明</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>播放与点赞趋势</h2>
+    <p class="hint">左侧折线为逐日播放量，右侧柱状为逐日点赞数；悬停数据点可看到具体数值。</p>
+    <div class="grid2">
+      <div><svg id="lineChart" viewBox="0 0 660 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div><svg id="barChart" viewBox="0 0 660 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>逐日数据与环比</h2>
+    <p class="hint">环比 = 当日播放 − 前一日播放；点赞率 = 点赞 / 播放。</p>
+    <div style="overflow:auto"><table id="dataTable"></table></div>
+  </div>
+
+  <div class="card" id="try">
+    <h2>在线试用：换成你自己的 CSV</h2>
+    <p class="hint">格式：首行表头 <code>date,plays,likes,comments,shares</code>。数据只在你的浏览器里计算，不会上传。</p>
+    <div class="drop" id="drop">
+      点击选择 CSV 文件，或把文件拖到这里
+      <input type="file" id="file" accept=".csv,text/csv" hidden />
+    </div>
+    <div class="row">
+      <button id="pasteBtn">粘贴 CSV 文本</button>
+      <button id="resetBtn">恢复示例数据</button>
+    </div>
+    <div id="pasteBox" style="display:none;margin-top:10px">
+      <textarea id="csvArea" spellcheck="false"></textarea>
+      <div class="row"><button class="primary" id="applyBtn">应用并重算</button></div>
+    </div>
+    <p class="hint" id="status" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card" id="how">
+    <h2>实现说明</h2>
+    <ul>
+      <li><b>解析层</b>：抓取分享页的 Open Graph 标签与内嵌 RENDER_DATA（URL 编码 JSON），容错提取标题、作者、点赞 / 评论 / 分享数；编码按 utf-8 → gb18030 回退。</li>
+      <li><b>分析层</b>：CSV 聚合总播放 / 点赞率 / 单日峰值与逐日环比，输出终端柱状图与自包含 HTML 图表，零第三方依赖。</li>
+      <li><b>稳定性</b>：超时控制、HTTP 错误分类提示、字段缺失不抛异常；抖音改版时自动降级输出，不崩溃。</li>
+      <li><b>边界</b>：单条请求，不并发、不循环爬取；不采集手机号、私信等隐私信息。</li>
+    </ul>
+    <pre># 核心逻辑（dy.py 节选）
+def parse_meta(html: str) -> dict:
+    data = {
+        "title": pick(r'&lt;meta[^&gt;]+property="og:title"[^&gt;]+content="([^"]*)"', html),
+        "description": pick(r'&lt;meta[^&gt;]+property="og:description"[^&gt;]+content="([^"]*)"', html),
+    }
+    blob = pick(r'&lt;script[^&gt;]+id="RENDER_DATA"[^&gt;]*&gt;(.*?)&lt;/script&gt;', html)
+    if blob:
+        payload = json.loads(unquote(blob))      # URL 编码的 JSON
+        text = json.dumps(payload, ensure_ascii=False)
+        data["likes"] = re.search(r'"digg_count":\s*(\d+)', text).group(1)
+    return {k: v for k, v in data.items() if v}
+
+# 区间/趋势统计
+total_plays = sum(x["plays"] for x in series)
+like_rate  = total_likes / total_plays * 100
+peak       = max(series, key=lambda x: x["plays"])</pre>
+    <p class="hint" style="margin-top:12px">
+      <span class="tag">Python 3</span><span class="tag">urllib</span><span class="tag">re</span>
+      <span class="tag">csv</span><span class="tag">json</span>
+    </p>
+  </div>
+
+  <div class="warnbox">
+    <b>合规说明</b>：本工具仅用于个人学习与技术研究，只读取页面中本就公开的信息（Open Graph 标签与内嵌 JSON），
+    <b>不登录、不绕过风控、不做批量采集</b>；未采集用户隐私字段。抖音随时可能改版导致解析失败，此时工具会降级输出可获取字段，不会崩溃。
+  </div>
+</main>
+
+<footer>数据仅为演示样例 · 页面为纯静态实现，可直接部署到任意静态托管</footer>
+
+<script>
+/* ============================ 示例数据 ============================ */
+const SAMPLE = `date,plays,likes,comments,shares
+2026-11-01,1200,86,4,2
+2026-11-02,1800,120,7,5
+2026-11-03,1650,110,6,3
+2026-11-04,2400,185,12,8
+2026-11-05,2100,150,9,6
+2026-11-06,3100,240,15,11
+2026-11-07,2850,205,11,9
+2026-11-08,3600,310,19,14`;
+
+const fmt = n => n.toLocaleString('zh-CN');
+
+/* ============================ CSV 解析 ============================ */
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) throw new Error('CSV 为空');
+  const head = lines[0].split(',').map(s => s.trim().toLowerCase());
+  const idx = {
+    date: head.indexOf('date'),
+    plays: head.indexOf('plays'),
+    likes: head.indexOf('likes'),
+    comments: head.indexOf('comments'),
+    shares: head.indexOf('shares')
+  };
+  if (idx.date < 0 || idx.plays < 0) throw new Error('表头必须包含 date 与 plays 两列');
+  const rows = [];
+  for (let i = 1; i < lines.length; i++){
+    const c = lines[i].split(',').map(s => s.trim());
+    const date = c[idx.date];
+    const plays = parseInt(c[idx.plays], 10);
+    if (!date || isNaN(plays)) continue;
+    rows.push({
+      date,
+      plays,
+      likes: idx.likes >= 0 ? (parseInt(c[idx.likes], 10) || 0) : 0,
+      comments: idx.comments >= 0 ? (parseInt(c[idx.comments], 10) || 0) : 0,
+      shares: idx.shares >= 0 ? (parseInt(c[idx.shares], 10) || 0) : 0
+    });
+  }
+  if (!rows.length) throw new Error('没有解析到有效数据行');
+  rows.sort((a, b) => a.date.localeCompare(b.date));
+  return rows;
+}
+
+/* ============================ 统计 ============================ */
+function analyze(rows){
+  const totalPlays = rows.reduce((s, r) => s + r.plays, 0);
+  const totalLikes = rows.reduce((s, r) => s + r.likes, 0);
+  const peak = rows.reduce((a, b) => b.plays > a.plays ? b : a, rows[0]);
+  const likeRate = totalPlays ? totalLikes / totalPlays * 100 : 0;
+  return { totalPlays, totalLikes, peak, likeRate, days: rows.length,
+           from: rows[0].date, to: rows[rows.length - 1].date };
+}
+
+/* ============================ KPI ============================ */
+function renderKPI(rows, s){
+  const items = [
+    { k: '数据天数', v: s.days, u: '天' },
+    { k: '总播放',   v: fmt(s.totalPlays), u: '' },
+    { k: '总点赞',   v: fmt(s.totalLikes), u: '' },
+    { k: '平均点赞率', v: s.likeRate.toFixed(2), u: '%' },
+    { k: '单日峰值', v: fmt(s.peak.plays), u: '' }
+  ];
+  document.getElementById('kpis').innerHTML = items.map(i =>
+    `<div class="kpi"><div class="v">${i.v}<small>${i.u}</small></div><div class="k">${i.k}</div></div>`
+  ).join('');
+}
+
+/* ============================ 折线图 ============================ */
+function renderLine(rows){
+  const W = 660, H = 300, pad = { l: 48, r: 16, t: 18, b: 34 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const max = Math.max(...rows.map(r => r.plays)) * 1.12 || 1;
+  const x = i => pad.l + (rows.length === 1 ? iw / 2 : i * iw / (rows.length - 1));
+  const y = v => pad.t + ih - (v / max) * ih;
+
+  const path = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r.plays).toFixed(1)}`).join(' ');
+  const area = `${path} L${x(rows.length - 1).toFixed(1)},${pad.t + ih} L${x(0).toFixed(1)},${pad.t + ih} Z`;
+
+  let gridLines = '', yLabels = '';
+  for (let t = 0; t <= 4; t++){
+    const v = max / 4 * t, yy = y(v);
+    gridLines += `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${pad.l + iw}" y2="${yy.toFixed(1)}" />`;
+    yLabels += `<text x="${pad.l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${fmt(Math.round(v))}</text>`;
+  }
+  const step = Math.ceil(rows.length / 6);
+  const xLabels = rows.map((r, i) => (i % step === 0 || i === rows.length - 1)
+    ? `<text x="${x(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${r.date.slice(5)}</text>` : '').join('');
+  const dots = rows.map((r, i) =>
+    `<circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(r.plays).toFixed(1)}" r="3.5"><link rel="icon" href="data:," />
+<title>${r.date}：${fmt(r.plays)} 播放</title></circle>`
+  ).join('');
+
+  document.getElementById('lineChart').innerHTML = `
+    <defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fe2c55" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#fe2c55" stop-opacity="0"/>
+    </linearGradient></defs>
+    <g class="grid">${gridLines}</g>
+    <path class="area" d="${area}"/>
+    <path class="line" d="${path}"/>
+    ${dots}
+    <g class="axis">${yLabels}${xLabels}</g>`;
+}
+
+/* ============================ 柱状图 ============================ */
+function renderBar(rows){
+  const W = 660, H = 300, pad = { l: 48, r: 16, t: 18, b: 34 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const max = Math.max(...rows.map(r => r.likes)) * 1.15 || 1;
+  const bw = Math.min(34, iw / rows.length * 0.62);
+  const cx = i => pad.l + iw / rows.length * (i + 0.5);
+  const y = v => pad.t + ih - (v / max) * ih;
+
+  let gridLines = '', yLabels = '';
+  for (let t = 0; t <= 4; t++){
+    const v = max / 4 * t, yy = y(v);
+    gridLines += `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${pad.l + iw}" y2="${yy.toFixed(1)}" />`;
+    yLabels += `<text x="${pad.l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end">${fmt(Math.round(v))}</text>`;
+  }
+  const step = Math.ceil(rows.length / 6);
+  const xLabels = rows.map((r, i) => (i % step === 0 || i === rows.length - 1)
+    ? `<text x="${cx(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${r.date.slice(5)}</text>` : '').join('');
+  const bars = rows.map((r, i) => {
+    const h = Math.max(1, ih - (y(r.likes) - pad.t));
+    return `<rect class="bar" x="${(cx(i) - bw / 2).toFixed(1)}" y="${y(r.likes).toFixed(1)}"
+             width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><link rel="icon" href="data:," />
+<title>${r.date}：${fmt(r.likes)} 点赞</title></rect>`;
+  }).join('');
+
+  document.getElementById('barChart').innerHTML = `
+    <g class="grid">${gridLines}</g>${bars}<g class="axis">${yLabels}${xLabels}</g>`;
+}
+
+/* ============================ 表格 ============================ */
+function renderTable(rows){
+  const body = rows.map((r, i) => {
+    const prev = i > 0 ? rows[i - 1].plays : null;
+    const delta = prev === null ? '—' :
+      (r.plays >= prev
+        ? `<span class="up">+${fmt(r.plays - prev)}</span>`
+        : `<span class="down">−${fmt(prev - r.plays)}</span>`);
+    const rate = r.plays ? (r.likes / r.plays * 100).toFixed(2) + '%' : '—';
+    return `<tr><td>${r.date}</td><td>${fmt(r.plays)}</td><td>${fmt(r.likes)}</td>
+            <td>${fmt(r.comments)}</td><td>${fmt(r.shares)}</td><td>${delta}</td><td>${rate}</td></tr>`;
+  }).join('');
+  document.getElementById('dataTable').innerHTML = `
+    <thead><tr><th>日期</th><th>播放</th><th>点赞</th><th>评论</th><th>转发</th><th>播放环比</th><th>点赞率</th></tr></thead>
+    <tbody>${body}</tbody>`;
+}
+
+/* ============================ 主流程 ============================ */
+let rows = [];
+function refresh(text, msg){
+  rows = parseCSV(text);
+  const s = analyze(rows);
+  renderKPI(rows, s);
+  renderLine(rows);
+  renderBar(rows);
+  renderTable(rows);
+  document.getElementById('status').textContent =
+    msg || `已加载 ${s.days} 天数据（${s.from} ~ ${s.to}），共 ${fmt(s.totalPlays)} 播放`;
+}
+function fail(e){
+  document.getElementById('status').textContent = '解析失败：' + e.message;
+}
+
+/* 文件选择 / 拖拽 */
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+drop.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { try { refresh(String(fr.result), `已载入文件：${f.name}`); } catch (e) { fail(e); } };
+  fr.readAsText(f, 'utf-8');
+});
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+drop.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { try { refresh(String(fr.result), `已载入文件：${f.name}`); } catch (err) { fail(err); } };
+  fr.readAsText(f, 'utf-8');
+});
+
+/* 粘贴 */
+document.getElementById('pasteBtn').addEventListener('click', () => {
+  const box = document.getElementById('pasteBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  document.getElementById('csvArea').value = SAMPLE;
+});
+document.getElementById('applyBtn').addEventListener('click', () => {
+  try { refresh(document.getElementById('csvArea').value, '已应用粘贴的 CSV'); } catch (e) { fail(e); }
+});
+document.getElementById('resetBtn').addEventListener('click', () => { try { refresh(SAMPLE, '已恢复示例数据'); } catch (e) { fail(e); } });
+
+/* 初始化 */
+try { refresh(SAMPLE); } catch (e) { fail(e); }
+</script>
+</body>
+</html>
