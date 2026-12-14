@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
+<!-- build: trigger pages deploy -->
 <title>抖音公开数据解析与分析 · 作品演示</title>
 <style>
   :root{
@@ -258,6 +259,7 @@ function renderLine(rows){
     ? `<text x="${x(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${r.date.slice(5)}</text>` : '').join('');
   const dots = rows.map((r, i) =>
     `<circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(r.plays).toFixed(1)}" r="3.5"><link rel="icon" href="data:," />
+<!-- build: trigger pages deploy -->
 <title>${r.date}：${fmt(r.plays)} 播放</title></circle>`
   ).join('');
 
@@ -295,6 +297,7 @@ function renderBar(rows){
     const h = Math.max(1, ih - (y(r.likes) - pad.t));
     return `<rect class="bar" x="${(cx(i) - bw / 2).toFixed(1)}" y="${y(r.likes).toFixed(1)}"
              width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><link rel="icon" href="data:," />
+<!-- build: trigger pages deploy -->
 <title>${r.date}：${fmt(r.likes)} 点赞</title></rect>`;
   }).join('');
 
